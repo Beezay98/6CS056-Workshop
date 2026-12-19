@@ -1,48 +1,64 @@
 <x-layouts.app title="Students">
-    <h1>Students</h1>
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-900">Students</h1>
+            <p class="text-sm text-gray-500">Search and manage the students enrolled at the institute.</p>
+        </div>
+        <a href="{{ route('students.create') }}"
+           class="inline-block w-full rounded-md bg-blue-600 px-4 py-2 text-center text-sm font-medium text-white hover:bg-blue-700 sm:w-auto">
+            Create Student
+        </a>
+    </div>
 
-    <a href="{{ route('students.create') }}" class="btn">Create Student</a>
+    <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-200 p-4">
+            <input
+                type="search"
+                id="student-search"
+                placeholder="Search students..."
+                class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 md:max-w-sm"
+            >
+        </div>
 
-    <input
-        type="search"
-        id="student-search"
-        placeholder="Search students..."
-    >
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[600px] text-left text-sm">
+                <thead class="bg-gray-100 text-gray-600">
+                    <tr>
+                        <th class="px-4 py-3 font-semibold">ID</th>
+                        <th class="px-4 py-3 font-semibold">Name</th>
+                        <th class="px-4 py-3 font-semibold">Email</th>
+                        <th class="px-4 py-3 font-semibold">Phone</th>
+                        <th class="px-4 py-3 font-semibold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="student-table-body" class="divide-y divide-gray-200">
+                    {{-- Students will be loaded using Fetch API --}}
+                </tbody>
+            </table>
+        </div>
 
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody id="student-table-body">
-            {{-- Students will be loaded using Fetch API --}}
-        </tbody>
-    </table>
+        <div id="student-pagination" class="flex items-center justify-between gap-3 border-t border-gray-200 p-4">
+            <button
+                type="button"
+                id="student-previous"
+                disabled
+                class="cursor-pointer rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+                Previous
+            </button>
 
-    <div id="student-pagination">
-        <button
-            type="button"
-            id="student-previous"
-            disabled
-        >
-            Previous
-        </button>
+            <span id="student-page" class="text-sm text-gray-600">
+                Page 1
+            </span>
 
-        <span id="student-page">
-            Page 1
-        </span>
-
-        <button
-            type="button"
-            id="student-next"
-        >
-            Next
-        </button>
+            <button
+                type="button"
+                id="student-next"
+                class="cursor-pointer rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+                Next
+            </button>
+        </div>
     </div>
 
     <script>
@@ -97,7 +113,7 @@
 
                 // Genuine request error
                 document.querySelector('#student-table-body').innerHTML =
-                    '<tr><td colspan="5">Something went wrong. Please try again.</td></tr>';
+                    '<tr><td colspan="5" class="px-4 py-6 text-center text-red-600">Something went wrong. Please try again.</td></tr>';
                 console.error(error);
             }
         }
@@ -108,7 +124,7 @@
             if (data.students.length === 0) {
                 studentTableRows = `
                     <tr>
-                        <td colspan="5">No students found.</td>
+                        <td colspan="5" class="px-4 py-6 text-center text-gray-500">No students found.</td>
                     </tr>
                 `;
                 return studentTableRows;
@@ -116,14 +132,16 @@
 
             data.students.forEach(student => {
                 studentTableRows += `
-                    <tr>
-                        <td>${student.id}</td>
-                        <td>${student.name}</td>
-                        <td>${student.email}</td>
-                        <td>${student.phone}</td>
-                        <td>
-                            <a href="/students/${student.id}">View</a>
-                            <a href="/students/${student.id}/edit">Edit</a>
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 whitespace-nowrap">${student.id}</td>
+                        <td class="px-4 py-3 font-medium text-gray-900">${student.name}</td>
+                        <td class="px-4 py-3">${student.email}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">${student.phone}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <div class="flex items-center gap-3">
+                                <a href="/students/${student.id}" class="text-blue-600 hover:underline">View</a>
+                                <a href="/students/${student.id}/edit" class="text-blue-600 hover:underline">Edit</a>
+                            </div>
                         </td>
                     </tr>
                 `;
